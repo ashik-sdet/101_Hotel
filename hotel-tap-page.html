@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Room Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     CONFIG — edit these per client. Everything else is template.
+     ============================================================ */
+  :root{
+    --ink:#1B2430;
+    --ink-soft:#2A3444;
+    --brass:#B98D4C;
+    --brass-light:#D9B573;
+    --parchment:#F3ECDD;
+    --wine:#7A323C;
+    --slate:#8B95A3;
+    --white:#FFFFFF;
+    --success:#4C7A5E;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{-webkit-tap-highlight-color:transparent;}
+  body{
+    background:var(--ink);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(185,141,76,0.10), transparent 45%),
+      radial-gradient(circle at 90% 80%, rgba(122,50,60,0.12), transparent 40%);
+    color:var(--white);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 60px;
+  }
+
+  .page{ width:100%; max-width:420px; }
+
+  /* ---------- Header ---------- */
+  header{ text-align:center; margin-bottom:34px; }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--brass-light);
+    margin-bottom:10px;
+  }
+  .hotel-name{
+    font-family:'Fraunces', serif;
+    font-size:26px;
+    font-weight:500;
+    letter-spacing:0.01em;
+  }
+  .room-plate{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    padding:8px 18px;
+    border:1px solid rgba(185,141,76,0.5);
+    border-radius:999px;
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.08em;
+    color:var(--brass-light);
+  }
+  .room-plate .dot{ width:5px; height:5px; border-radius:50%; background:var(--success); }
+
+  /* ---------- Section shell ---------- */
+  section{ margin-bottom:22px; }
+  .section-title{
+    font-family:'Fraunces', serif;
+    font-size:19px;
+    font-weight:500;
+    margin-bottom:4px;
+  }
+  .section-sub{
+    font-size:13px;
+    color:var(--slate);
+    margin-bottom:16px;
+    line-height:1.5;
+  }
+
+  /* ============================================================
+     SIGNATURE ELEMENT — the door hanger
+     ============================================================ */
+  .hanger-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:20px 0 8px;
+  }
+  .hanger-btn{
+    background:none; border:none; cursor:pointer; padding:0;
+    transform:rotate(-3deg);
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .hanger-btn:hover{ transform:rotate(-1deg) translateY(-2px); }
+  .hanger-btn:focus-visible{ outline:2px solid var(--brass-light); outline-offset:6px; border-radius:8px; }
+  .hanger-btn.flipping{ animation:flip .5s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes flip{
+    0%{ transform:rotate(-3deg) scale(1); }
+    45%{ transform:rotate(6deg) scale(0.96); }
+    100%{ transform:rotate(-3deg) scale(1); }
+  }
+
+  .hanger-card{
+    width:200px;
+    padding:34px 18px 22px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 18px 30px -12px rgba(0,0,0,0.55);
+    position:relative;
+    transition:background .3s ease, border-color .3s ease;
+  }
+  .hanger-card::before{ /* the hole */
+    content:"";
+    position:absolute;
+    top:12px; left:50%;
+    width:22px; height:22px;
+    margin-left:-11px;
+    border-radius:50%;
+    background:var(--ink);
+    border:2px solid rgba(255,255,255,0.15);
+  }
+  .hanger-card.clean{
+    background:linear-gradient(180deg, var(--parchment), #E8DFC9);
+    color:var(--ink);
+  }
+  .hanger-card.dnd{
+    background:linear-gradient(180deg, var(--wine), #5E262E);
+    color:var(--white);
+  }
+  .hanger-icon{ font-size:26px; margin-bottom:10px; display:block; }
+  .hanger-label{
+    font-family:'Fraunces', serif;
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:0.01em;
+    line-height:1.25;
+  }
+  .hanger-hint{
+    margin-top:16px;
+    font-size:11.5px;
+    color:var(--slate);
+    letter-spacing:0.02em;
+  }
+
+  .quick-requests{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin-top:20px;
+  }
+  .chip{
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+    font-weight:500;
+    color:var(--white);
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.12);
+    padding:9px 15px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .2s, border-color .2s;
+  }
+  .chip:hover{ background:rgba(185,141,76,0.16); border-color:rgba(185,141,76,0.5); }
+  .chip:focus-visible{ outline:2px solid var(--brass-light); outline-offset:2px; }
+
+  /* ---------- Wi-Fi card ---------- */
+  .wifi-card{
+    background:var(--ink-soft);
+    border:1px solid rgba(185,141,76,0.22);
+    border-radius:14px;
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .wifi-card::after{
+    content:"";
+    position:absolute; top:-30px; right:-30px;
+    width:90px; height:90px;
+    border:1px solid rgba(185,141,76,0.18);
+    border-radius:50%;
+  }
+  .wifi-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:11px 0;
+    border-bottom:1px solid rgba(255,255,255,0.07);
+  }
+  .wifi-row:last-child{ border-bottom:none; }
+  .wifi-label{ font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--slate); }
+  .wifi-value{ font-family:'Space Mono', monospace; font-size:15px; margin-top:3px; }
+  .copy-btn{
+    font-family:'Inter', sans-serif;
+    font-size:12px; font-weight:600;
+    color:var(--brass-light);
+    background:rgba(185,141,76,0.12);
+    border:1px solid rgba(185,141,76,0.35);
+    padding:7px 13px;
+    border-radius:8px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .2s;
+  }
+  .copy-btn:hover{ background:rgba(185,141,76,0.24); }
+  .copy-btn.copied{ background:var(--success); border-color:var(--success); color:var(--white); }
+
+  /* ---------- Review section ---------- */
+  .review-actions{ display:flex; flex-direction:column; gap:10px; }
+  .btn-primary{
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    color:var(--ink);
+    background:linear-gradient(180deg, var(--brass-light), var(--brass));
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 10px 20px -8px rgba(185,141,76,0.45);
+  }
+  .btn-primary:focus-visible{ outline:2px solid var(--white); outline-offset:2px; }
+  .btn-ghost{
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    font-family:'Inter', sans-serif;
+    font-weight:500;
+    font-size:13.5px;
+    color:var(--slate);
+    padding:12px;
+  }
+  .btn-ghost:hover{ color:var(--white); }
+
+  footer{
+    text-align:center;
+    margin-top:36px;
+    font-size:11px;
+    color:rgba(139,149,163,0.6);
+    letter-spacing:0.04em;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--white);
+    color:var(--ink);
+    font-size:13px;
+    font-weight:600;
+    padding:11px 20px;
+    border-radius:999px;
+    box-shadow:0 12px 24px -6px rgba(0,0,0,0.4);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s, transform .25s;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header>
+    <div class="eyebrow">Welcome to</div>
+    <div class="hotel-name" id="hotelName">The Wren Hotel</div>
+    <div class="room-plate"><span class="dot"></span><span id="roomLabel">Room 214</span></div>
+  </header>
+
+  <!-- ===================== HOUSEKEEPING ===================== -->
+  <section>
+    <div class="section-title">Room status</div>
+    <div class="section-sub">Tap the hanger to let housekeeping know what you'd like.</div>
+
+    <div class="hanger-wrap">
+      <button class="hanger-btn" id="hangerBtn" aria-live="polite">
+        <div class="hanger-card clean" id="hangerCard">
+          <span class="hanger-icon" id="hangerIcon">🧹</span>
+          <div class="hanger-label" id="hangerLabel">Please make up<br>the room</div>
+        </div>
+      </button>
+      <div class="hanger-hint" id="hangerHint">Tap to switch to Do Not Disturb</div>
+    </div>
+
+    <div class="quick-requests">
+      <button class="chip" data-item="Extra towels">Extra towels</button>
+      <button class="chip" data-item="Toiletries">Toiletries</button>
+      <button class="chip" data-item="Ice">Ice</button>
+      <button class="chip" data-item="Maintenance">Maintenance</button>
+    </div>
+  </section>
+
+  <!-- ===================== WI-FI ===================== -->
+  <section>
+    <div class="section-title">Wi-Fi</div>
+    <div class="section-sub">Copy the network name and password, then connect from your phone's Wi-Fi settings.</div>
+
+    <div class="wifi-card">
+      <div class="wifi-row">
+        <div>
+          <div class="wifi-label">Network</div>
+          <div class="wifi-value" id="wifiSSID">WrenHotel_Guest</div>
+        </div>
+        <button class="copy-btn" data-copy="ssid">Copy</button>
+      </div>
+      <div class="wifi-row">
+        <div>
+          <div class="wifi-label">Password</div>
+          <div class="wifi-value" id="wifiPass">wren2026stay</div>
+        </div>
+        <button class="copy-btn" data-copy="pass">Copy</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== REVIEW ===================== -->
+  <section>
+    <div class="section-title">How's your stay?</div>
+    <div class="section-sub">A minute of yours helps us more than you'd think.</div>
+
+    <div class="review-actions">
+      <a href="#" class="btn-primary" id="reviewLink" target="_blank" rel="noopener">Leave a Google review</a>
+      <a href="#" class="btn-ghost" id="feedbackLink" target="_blank" rel="noopener">Something not right? Message the front desk</a>
+    </div>
+  </section>
+
+  <footer>Powered by TapTag &nbsp;·&nbsp; taptag.example</footer>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+/* ============================================================
+   CONFIG — this is the only block you edit per client
+   ============================================================ */
+const CONFIG = {
+  hotelName: "The Wren Hotel",
+  roomNumber: "214",
+  wifiSSID: "WrenHotel_Guest",
+  wifiPassword: "wren2026stay",
+  staffWhatsapp: "919999999999",      // country code + number, no + or spaces
+  googleReviewUrl: "https://g.page/r/example/review",
+  frontDeskWhatsapp: "919999999999"
+};
+
+// ---- apply config to header + wifi card ----
+document.getElementById('hotelName').textContent = CONFIG.hotelName;
+document.getElementById('roomLabel').textContent = 'Room ' + CONFIG.roomNumber;
+document.getElementById('wifiSSID').textContent = CONFIG.wifiSSID;
+document.getElementById('wifiPass').textContent = CONFIG.wifiPassword;
+document.getElementById('reviewLink').href = CONFIG.googleReviewUrl;
+document.getElementById('feedbackLink').href =
+  `https://wa.me/${CONFIG.frontDeskWhatsapp}?text=${encodeURIComponent('Hi, I have some feedback about my stay in Room ' + CONFIG.roomNumber + ': ')}`;
+
+// ---- toast ----
+const toast = document.getElementById('toast');
+let toastTimer;
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toast.classList.remove('show'), 1800);
+}
+
+// ---- copy buttons ----
+document.querySelectorAll('.copy-btn').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const key = btn.dataset.copy;
+    const value = key === 'ssid' ? CONFIG.wifiSSID : CONFIG.wifiPassword;
+    try{
+      await navigator.clipboard.writeText(value);
+    }catch(e){ /* clipboard may be blocked; toast still confirms intent */ }
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    showToast((key === 'ssid' ? 'Network name' : 'Password') + ' copied');
+    setTimeout(()=>{ btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1600);
+  });
+});
+
+// ---- door hanger toggle ----
+const hangerBtn = document.getElementById('hangerBtn');
+const hangerCard = document.getElementById('hangerCard');
+const hangerIcon = document.getElementById('hangerIcon');
+const hangerLabel = document.getElementById('hangerLabel');
+const hangerHint = document.getElementById('hangerHint');
+let isDND = false;
+
+hangerBtn.addEventListener('click', ()=>{
+  isDND = !isDND;
+  hangerBtn.classList.add('flipping');
+  setTimeout(()=> hangerBtn.classList.remove('flipping'), 500);
+
+  if(isDND){
+    hangerCard.classList.remove('clean');
+    hangerCard.classList.add('dnd');
+    hangerIcon.textContent = '🌙';
+    hangerLabel.innerHTML = 'Do not<br>disturb';
+    hangerHint.textContent = 'Tap to ask for room service instead';
+    notifyStaff('Do Not Disturb');
+  } else {
+    hangerCard.classList.remove('dnd');
+    hangerCard.classList.add('clean');
+    hangerIcon.textContent = '🧹';
+    hangerLabel.innerHTML = 'Please make up<br>the room';
+    hangerHint.textContent = 'Tap to switch to Do Not Disturb';
+    notifyStaff('Please make up the room');
+  }
+});
+
+// ---- quick request chips ----
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=> notifyStaff(chip.dataset.item));
+});
+
+// ---- send request to staff via WhatsApp deep link ----
+function notifyStaff(item){
+  const msg = `Room ${CONFIG.roomNumber} request: ${item}`;
+  const url = `https://wa.me/${CONFIG.staffWhatsapp}?text=${encodeURIComponent(msg)}`;
+  showToast(item + ' sent to staff');
+  window.open(url, '_blank');
+}
+</script>
+
+</body>
+</html>
